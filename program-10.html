@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Program 10 - AJAX Methods</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+  <style>
+    body { margin: 0; padding: 1rem; font-family: Arial, sans-serif; background: #f2f2f2; }
+    main { max-width: 600px; margin: auto; }
+    h1 { text-align: center; }
+    section { margin: 1rem 0; padding: 1rem; border: 1px solid #333; background: white; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    button { padding: .5rem 1rem; background: #222; color: white; border: 0; cursor: pointer; }
+    [role="status"]:not(:empty) { padding: .75rem; background: #eee; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AJAX Methods</h1>
+    <section>
+      <h2>a) AJAX without jQuery</h2>
+      <button id="native" type="button">Load Text</button>
+      <p id="native-output" role="status"></p>
+    </section>
+    <section>
+      <h2>b) AJAX with jQuery</h2>
+      <button id="jquery" type="button">Load Text</button>
+      <p id="jquery-output" role="status"></p>
+    </section>
+    <section>
+      <h2>c) getJSON() Method</h2>
+      <button id="get-json" type="button">Load JSON</button>
+      <p id="get-json-output" role="status"></p>
+    </section>
+    <section>
+      <h2>d) parseJSON() Method</h2>
+      <button id="parse-json" type="button">Parse JSON</button>
+      <p id="parse-json-output" role="status"></p>
+    </section>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const textUrl = "program-10-data.txt";
+      const jsonUrl = "program-10-data.json";
+      const nativeOutput = document.querySelector("#native-output");
+
+      document.querySelector("#native").addEventListener("click", function () {
+        const request = new XMLHttpRequest();
+        nativeOutput.textContent = "Loading…";
+        request.open("GET", textUrl);
+        request.onload = function () {
+          nativeOutput.textContent = request.status >= 200 && request.status < 300
+            ? request.responseText
+            : "Could not load the text file (HTTP " + request.status + ").";
+        };
+        request.onerror = function () {
+          nativeOutput.textContent = "Could not load the text file. Open this page through a web server.";
+        };
+        request.send();
+      });
+
+      const $ = window.jQuery;
+      if (!$) {
+        document.querySelectorAll("#jquery, #get-json, #parse-json").forEach(function (button) {
+          button.disabled = true;
+          document.getElementById(button.id + "-output").textContent = "jQuery could not load.";
+        });
+        return;
+      }
+
+      function showStudent(output, student) {
+        output.text("Name: " + student.name + "\nAge: " + student.age + "\nCourse: " + student.course);
+      }
+
+      $("#jquery").on("click", function () {
+        const output = $("#jquery-output").text("Loading…");
+        $.ajax({ url: textUrl, dataType: "text" })
+          .done(function (text) { output.text(text); })
+          .fail(function () {
+            output.text("Could not load the text file. Open this page through a web server.");
+          });
+      });
+
+      $("#get-json").on("click", function () {
+        const output = $("#get-json-output").text("Loading…");
+        $.getJSON(jsonUrl)
+          .done(function (student) { showStudent(output, student); })
+          .fail(function () {
+            output.text("Could not load the JSON file. Open this page through a web server.");
+          });
+      });
+
+      $("#parse-json").on("click", function () {
+        const student = $.parseJSON('{"name":"Rahul","age":20,"course":"CSE"}');
+        showStudent($("#parse-json-output"), student);
+      });
+    });
+  </script>
+</body>
+</html>
