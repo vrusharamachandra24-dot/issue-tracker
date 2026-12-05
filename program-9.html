@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Program 9 - jQuery Append and Animation</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+  <style>
+    body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font-family: Arial, sans-serif; background: lightgray; }
+    form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+    input, button { font: inherit; padding: .5rem; }
+    #box { width: 100px; height: 100px; background-color: blue; position: relative; left: 0; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>jQuery Append and Animation</h1>
+  <p id="paragraph">Hello</p>
+  <form id="append-form">
+    <label for="paragraph-text">Paragraph text</label>
+    <input id="paragraph-text" required>
+    <button>Append</button>
+  </form>
+  <ul id="list">
+    <li>HTML</li>
+    <li>CSS</li>
+  </ul>
+  <form id="list-form">
+    <label for="list-text">List item</label>
+    <input id="list-text" required>
+    <button>Add List</button>
+  </form>
+  <button id="animate" type="button" aria-controls="box">Animate</button>
+  <div id="box" role="img" aria-label="Blue square"></div>
+  <p id="status" role="status"></p>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.jQuery) {
+        document.querySelector("#status").textContent = "jQuery could not load. Check your internet connection and reload.";
+        document.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
+        return;
+      }
+
+      $("#append-form").on("submit", function (event) {
+        event.preventDefault();
+        const text = $("#paragraph-text").val().trim();
+        if (!text) return;
+        $("#paragraph").append(document.createTextNode(" " + text));
+        this.reset();
+      });
+
+      $("#list-form").on("submit", function (event) {
+        event.preventDefault();
+        const text = $("#list-text").val().trim();
+        if (!text) return;
+        $("#list").append($("<li>").text(text));
+        this.reset();
+      });
+
+      $("#animate").on("click", function () {
+        const $button = $(this).prop("disabled", true);
+        const $box = $("#box");
+        const left = Math.max(0, Math.min(200, document.body.clientWidth - 200));
+        $box.css({ width: 100, height: 100, left: 0, backgroundColor: "blue" })
+          .attr("aria-label", "Blue square")
+          .animate({ width: 200, height: 150, left: left }, 1000, function () {
+            $box.css("background-color", "red").attr("aria-label", "Red rectangle");
+            $("#status").text("Animation complete.");
+            $button.prop("disabled", false);
+          });
+      });
+    });
+  </script>
+</body>
+</html>
