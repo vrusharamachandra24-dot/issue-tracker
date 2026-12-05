@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue Tracker | Vrusha</title>
+  <style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 30px;
+}
+
+main {
+  max-width: 720px;
+  margin: auto;
+}
+
+h1 { text-align: center; }
+
+.author { text-align: center; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #aaa;
+  padding: 8px;
+  text-align: center;
+}
+
+th { background-color: lightgray; }
+
+form {
+  display: grid;
+  gap: 8px;
+  max-width: 320px;
+}
+
+input, select { padding: 5px; }
+
+button {
+  justify-self: start;
+  padding: 6px 12px;
+}
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.10/babel.min.js"></script>
+  <script type="text/babel">
+const sampleIssuesUrl = 'data:application/json,' + encodeURIComponent(JSON.stringify([{"id":1,"issue":"Login button is unresponsive","status":"Open"},{"id":2,"issue":"Fix typo on the home page","status":"Closed"}]));
+
+
+class App extends React.Component {
+  state = {
+    issues: [],
+    issue: '',
+    status: 'Open',
+    loading: true,
+    error: '',
+  };
+
+  async componentDidMount() {
+    try {
+      const response = await fetch(sampleIssuesUrl);
+      if (!response.ok) throw new Error('Could not load sample issues.');
+      const issues = await response.json();
+      this.setState({ issues });
+    } catch {
+      this.setState({ error: 'Could not load the sample issues. You can still add an issue.' });
+    } finally {
+      this.setState({ loading: false });
+    }
+  }
+
+  addIssue = (event) => {
+    event.preventDefault();
+    const issue = this.state.issue.trim();
+    if (!issue || this.state.loading) return;
+
+    this.setState(({ issues, status }) => {
+      const id = Math.max(0, ...issues.map((item) => item.id)) + 1;
+      return { issues: [...issues, { id, issue, status }], issue: '' };
+    });
+  };
+
+  render() {
+    const { issues, issue, status, loading, error } = this.state;
+    return (
+      <main>
+        <h1>Issue Tracker</h1>
+        <p className="author">Vrusha</p>
+        <h2>Issue Details</h2>
+        {loading && <p role="status">Loading issues…</p>}
+        {error && <p role="alert">{error}</p>}
+        <table>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col">Issue</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            {issues.map(({ id, issue, status }) => (
+              <tr key={id}><td>{id}</td><td>{issue}</td><td>{status}</td></tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h2>Add Issue</h2>
+        <form onSubmit={this.addIssue}>
+          <label htmlFor="issue">Issue</label>
+          <input id="issue" required value={issue}
+            onChange={(event) => this.setState({ issue: event.target.value })} />
+          <label htmlFor="status">Status</label>
+          <select id="status" value={status}
+            onChange={(event) => this.setState({ status: event.target.value })}>
+            <option>Open</option>
+            <option>Closed</option>
+          </select>
+          <button type="submit" disabled={loading || !issue.trim()}>Add Issue</button>
+        </form>
+      </main>
+    );
+  }
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
