@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Program 7 - JSON Converter</title>
+  <style>
+    body { max-width: 700px; margin: 30px auto; padding: 0 16px;
+           font-family: Arial, sans-serif; background: lightgray; }
+    textarea { width: 100%; min-height: 100px; box-sizing: border-box; }
+    button { margin: 6px 2px; padding: 8px; background: blue;
+             color: white; border: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>JSON Converter</h1>
+
+  <label for="input">Input</label>
+  <textarea id="input" placeholder="Enter JSON, CSV, or text"></textarea>
+
+  <button onclick="run(jsonToObject)">JSON to Object</button>
+  <button onclick="run(jsonToDate)">JSON to Date</button>
+  <button onclick="run(jsonToCsv)">JSON to CSV</button>
+  <button onclick="run(csvToJson)">CSV to JSON</button>
+  <button onclick="run(sha256)">SHA-256 Hash</button>
+
+  <label for="output">Output</label>
+  <textarea id="output" readonly></textarea>
+
+  <script>
+    async function run(convert) {
+      const input = document.getElementById("input").value;
+      const output = document.getElementById("output");
+      try {
+        output.value = await convert(input);
+      } catch (error) {
+        output.value = "Error: " + error.message;
+      }
+    }
+
+    function jsonToObject(input) {
+      const object = JSON.parse(input);
+      return Object.entries(object)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join("\n");
+    }
+
+    function jsonToDate(input) {
+      const date = new Date(JSON.parse(input).date);
+      if (Number.isNaN(date.getTime())) {
+        throw new Error('Enter a valid date, such as {"date":"2026-11-02"}.');
+      }
+      return date.toString();
+    }
+
+    function jsonToCsv(input) {
+      const records = JSON.parse(input);
+      if (!Array.isArray(records) || records.length === 0) {
+        throw new Error("Enter a nonempty JSON array of objects.");
+      }
+      const headers = Object.keys(records[0]);
+      const rows = records.map(record => headers.map(key => record[key]).join(","));
+      return [headers.join(","), ...rows].join("\n");
+    }
+
+    function csvToJson(input) {
+      const [header, ...rows] = input.trim().split(/\r?\n/);
+      const keys = header.split(",");
+      const records = rows.map(row => {
+        const values = row.split(",");
+        if (values.length !== keys.length) {
+          throw new Error("Every CSV row must have the same number of columns.");
+        }
+        return Object.fromEntries(keys.map((key, i) => [key, values[i]]));
+      });
+      return JSON.stringify(records);
+    }
+
+    async function sha256(input) {
+      const bytes = new TextEncoder().encode(input);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hex = Array.from(new Uint8Array(digest), byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+      return "Hash: " + hex;
+    }
+  </script>
+</body>
+</html>
