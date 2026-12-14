@@ -53,3 +53,16 @@ table.details { width: 100%; border-collapse: collapse; }
   main { width: auto; margin: 1rem 0 0; padding: 0; border: 0; }
   nav, button { display: none; }
 }
+
+body { font-family: Arial, Helvetica, sans-serif; }
+.contact-form label { display: block; margin-top: .75rem; font-weight: bold; }
+.contact-form input, .contact-form textarea {
+  display: block; width: 100%; margin-top: .25rem; padding: .65rem;
+  border: 1px solid #9fadc1; border-radius: .25rem; font: inherit;
+}
+.contact-form textarea { resize: vertical; }
+.contact-form button { margin-top: .9rem; }
+#contact-preview {
+  margin-top: 1rem; padding: .75rem; border: 1px solid #cfdae7;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}

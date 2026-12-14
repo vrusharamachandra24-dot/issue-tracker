@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Me | Vrusha V R</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="name">Vrusha V R</span>
+      <nav aria-label="Profile pages">
+        <a href="index.html">Resume</a>
+        <a href="biodata.html">Bio-data</a>
+        <a href="contact.html" aria-current="page">Contact Me</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1>Contact Me</h1>
+    <p><a href="https://github.com/vrusharamachandra24-dot">GitHub profile</a></p>
+    <section>
+      <h2>Message preview</h2>
+      <p class="intro">Use sample details to preview a message in your browser.</p>
+      <form id="contact-form" class="contact-form">
+        <label for="contact-name">Name</label>
+        <input id="contact-name" autocomplete="name" required>
+        <label for="contact-email">Email</label>
+        <input id="contact-email" type="email" autocomplete="email" required>
+        <label for="contact-message">Message</label>
+        <textarea id="contact-message" rows="4" required></textarea>
+        <button type="submit">Preview message</button>
+      </form>
+      <div id="contact-preview" role="status" hidden></div>
+    </section>
+  </main>
+</body>
+</html>
