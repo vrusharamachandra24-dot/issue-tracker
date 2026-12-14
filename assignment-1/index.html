@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Application Form</title>
+
+  <style>
+    body { margin: 24px; background: #f0f4fa; color: #14243b; font-family: Arial, sans-serif; }
+    main { max-width: 620px; margin: auto; padding: 24px; background: white; border: 2px solid #16365f; border-radius: 12px; }
+    h1, h2 { color: #102b50; }
+    label { display: block; margin-top: 14px; }
+    input:not([type="checkbox"]), select, textarea {
+      display: block; width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 1px solid #8398b5; border-radius: 5px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    #statement { min-height: 110px; background: #f0f4fa; }
+    #result p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #16365f; outline-offset: 2px; }
+    input[type="checkbox"] { accent-color: #16365f; }
+    button { margin-top: 16px; padding: 10px 16px; background: #16365f; color: white; border: 1px solid #0d2545; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #0f294b; }
+    #result { display: none; padding: 16px; border: 1px solid #16365f; border-radius: 8px; }
+    @media print {
+      body { margin: 0; background: white; }
+      form, button, .intro { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Online Application</h1>
+    <p class="intro">Fill in the form below. Required fields are marked with an asterisk.</p>
+
+    <form id="applicationForm">
+      <label for="name">Full name *</label>
+      <input id="name" name="name" required>
+      <label for="email">Email address *</label>
+      <input id="email" name="email" type="email" required>
+      <label for="phone">Phone number *</label>
+      <input id="phone" name="phone" type="tel" required>
+      <label for="birthDate">Date of birth *</label>
+      <input id="birthDate" name="birthDate" type="date" required>
+      <label for="gender">Gender *</label>
+      <select id="gender" name="gender" required>
+        <option value="">Select an option</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Non-binary</option>
+        <option>Prefer not to say</option>
+      </select>
+      <label for="course">Program *</label>
+      <select id="course" name="course" required>
+        <option value="">Choose a program</option>
+        <option>Computer Science</option>
+        <option>Business Administration</option>
+        <option>Design</option>
+        <option>Engineering</option>
+        <option>Other</option>
+      </select>
+      <label for="address">Postal address *</label>
+      <textarea id="address" name="address" autocomplete="street-address" placeholder="Street, city, state, and PIN code" required></textarea>
+      <label for="statement">Why are you interested in this program? (optional)</label>
+      <textarea id="statement" name="statement" maxlength="1000" placeholder="Write a few sentences about what you hope to learn."></textarea>
+
+      <label>
+        <input id="consent" type="checkbox" required>
+        <span>I confirm that the information provided is accurate. *</span>
+      </label>
+
+      <button type="submit">Preview application</button>
+    </form>
+
+    <div id="result" aria-live="polite">
+      <h2>Application preview</h2>
+      <p><strong>Full name:</strong> <span id="outName"></span></p>
+      <p><strong>Email:</strong> <span id="outEmail"></span></p>
+      <p><strong>Phone:</strong> <span id="outPhone"></span></p>
+      <p><strong>Date of birth:</strong> <span id="outBirthDate"></span></p>
+      <p><strong>Gender:</strong> <span id="outGender"></span></p>
+      <p><strong>Program:</strong> <span id="outCourse"></span></p>
+      <p><strong>Postal address:</strong> <span id="outAddress"></span></p>
+      <p><strong>Reason for applying:</strong> <span id="outStatement"></span></p>
+      <button type="button" onclick="window.print()">Print application</button>
+    </div>
+  </main>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    $("#applicationForm").on("submit", function (event) {
+      event.preventDefault();
+
+      $("#outName").text($("#name").val());
+      $("#outEmail").text($("#email").val());
+      $("#outPhone").text($("#phone").val());
+      $("#outBirthDate").text($("#birthDate").val());
+      $("#outGender").text($("#gender").val());
+      $("#outCourse").text($("#course").val());
+      $("#outAddress").text($("#address").val());
+      $("#outStatement").text($("#statement").val() || "—");
+
+      $("#applicationForm").hide();
+      $("#result").show();
+    });
+  </script>
+</body>
+</html>
